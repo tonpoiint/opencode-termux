@@ -15,22 +15,12 @@
 <h1 align="center">OpenCode on Termux</h1>
 <p align="center"><b>Run OpenCode natively on Android — no root, no proot, no containers.</b></p>
 
-<p align="center">
-  <code>bash -c "$(curl -fsSL https://raw.githubusercontent.com/amrmrkjr/opencode-termux/main/projects/termux-opencode/bootstrap.sh)"</code>
-</p>
-
 ---
 
 ## Quick Start
 
-Open Termux and run one of these:
+Open Termux and clone the repo, then run the bootstrap:
 
-**One-liner (no clone needed):**
-```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/amrmrkjr/opencode-termux/main/projects/termux-opencode/bootstrap.sh)"
-```
-
-**Or clone and run:**
 ```bash
 git clone https://github.com/amrmrkjr/opencode-termux.git
 cd opencode-termux

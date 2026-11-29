@@ -4,12 +4,8 @@ One-command installer for running [OpenCode](https://github.com/anomalyco/openco
 
 ## Quick start
 
-**One-liner (no clone needed):**
-```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/amrmrkjr/opencode-termux/main/projects/termux-opencode/bootstrap.sh)"
-```
+Clone the repo and run the bootstrap:
 
-**Or clone and run:**
 ```bash
 git clone https://github.com/amrmrkjr/opencode-termux
 cd opencode-termux
