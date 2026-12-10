@@ -4,7 +4,7 @@
 
 **Please do not open a public issue for security problems.** Use GitHub's private vulnerability reporting instead:
 
-1. Go to **Security** → **Report a vulnerability** (direct link: `https://github.com/amrmrkjr/opencode-termux/security/advisories/new`)
+1. Go to **Security** → **Report a vulnerability** (direct link: `https://github.com/tonpoiint/opencode-termux/security/advisories/new`)
 2. Describe the issue — what it is, how to reproduce, and the impact
 3. Keep it focused; add proof-of-concept or logs if helpful
 

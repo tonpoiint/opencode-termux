@@ -7,7 +7,7 @@ One-command installer for running [OpenCode](https://github.com/anomalyco/openco
 Clone the repo and run the bootstrap:
 
 ```bash
-git clone https://github.com/amrmrkjr/opencode-termux
+git clone https://github.com/tonpoiint/opencode-termux
 cd opencode-termux
 bash projects/termux-opencode/bootstrap.sh
 ```
