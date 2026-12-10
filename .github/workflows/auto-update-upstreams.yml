@@ -1,0 +1,110 @@
+name: Auto update upstreams
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      opencode:
+        description: 'Check OpenCode'
+        type: boolean
+        default: true
+      bun:
+        description: 'Check Bun'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: auto-update-upstreams
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Check and bump upstream versions
+        id: bump
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          CHECK_OPENCODE: ${{ github.event_name == 'schedule' || inputs.opencode }}
+          CHECK_BUN: ${{ github.event_name == 'schedule' || inputs.bun }}
+        run: python3 .github/scripts/bump_upstreams.py
+
+      - name: Run tests
+        if: steps.bump.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          errors=0
+          while IFS= read -r f; do
+            bash -n "$f" || { echo "✗ Syntax error in $f"; errors=$((errors+1)); }
+          done < <(find . -name '*.sh' -not -path './.git/*')
+          [ "$errors" -eq 0 ]
+
+          bash tests/test-updater-selects-latest-v2.sh
+          bash tests/test-updater-version-override.sh
+          bash tests/test-install-version-menu.sh
+          bash tests/test-install-menu-github-cap.sh
+          bash tests/test-install-menu-ratelimit.sh
+          bash tests/test-bun-updater-latest.sh
+          bash tests/test-bun-updater-version-override.sh
+          bash tests/test-bun-updater-checksum-mismatch.sh
+          bash tests/test-bun-version-menu.sh
+          bash tests/test-bun-install-menu-github-cap.sh
+          bash tests/test-bun-install-menu-ratelimit.sh
+
+      - name: Create or update pull request
+        if: steps.bump.outputs.changed == 'true'
+        id: cpr
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH="${{ steps.bump.outputs.branch }}"
+          TITLE="${{ steps.bump.outputs.title }}"
+          BODY="${{ steps.bump.outputs.body }}"
+
+          git checkout -B "$BRANCH"
+          git add projects/termux-opencode/bootstrap.sh projects/termux-opencode/README.md
+          if git diff --cached --quiet; then
+            echo "No staged changes"
+            exit 0
+          fi
+          git commit -m "$TITLE"
+          git push -f origin "$BRANCH"
+
+          PR_NUMBER=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$PR_NUMBER" ]; then
+            PR_URL=$(gh pr create --base main --head "$BRANCH" --title "$TITLE" --body "$BODY")
+            PR_NUMBER=$(gh pr view "$BRANCH" --json number --jq .number)
+          else
+            gh pr edit "$PR_NUMBER" --title "$TITLE" --body "$BODY"
+            PR_URL=$(gh pr view "$PR_NUMBER" --json url --jq .url)
+          fi
+
+          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
+          echo "Created/updated $PR_URL"
+
+      - name: Enable auto-merge
+        if: steps.bump.outputs.changed == 'true' && steps.cpr.outputs.pr_number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: |
+          set -euo pipefail
+          gh pr merge "${{ steps.cpr.outputs.pr_number }}" --auto --squash || {
+            echo "::warning::Auto-merge could not be enabled. Enable 'Allow auto-merge' in repo settings, or merge the PR manually."
+            exit 0
+          }
