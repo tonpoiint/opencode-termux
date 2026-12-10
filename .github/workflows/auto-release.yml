@@ -1,0 +1,30 @@
+name: Auto release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/termux-opencode/bootstrap.sh'
+  schedule:
+    - cron: '47 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create release if needed
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: python3 .github/scripts/create_release_if_needed.py
