@@ -127,8 +127,6 @@ Run `opencode-termux-install`, pick a release from the numbered list, and it ins
 Run `opencode-termux-bun-install` and pick from the numbered list, or run `opencode-termux-bun-update` to go to the newest stable release. Only `~/.bun/bin/buno` is replaced; the `bun`/`bunx` launchers and wrapper stay as they are. The zip is checked against the release's SHASUMS256.txt before install. Pinned versions stay in `bootstrap.sh` for clean installs; these commands change only the currently installed Bun.
 
 **Does this work on any Android device?**
-
-**Does this work on any Android device?**
 ARM64 (aarch64) only for the OpenCode bootstrap; Termux itself runs on additional architectures.
 
 **How do I uninstall?**
