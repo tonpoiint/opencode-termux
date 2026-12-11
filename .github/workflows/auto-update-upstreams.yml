@@ -98,13 +98,21 @@ jobs:
           echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
           echo "Created/updated $PR_URL"
 
-      - name: Enable auto-merge
+      - name: Enable auto-merge / merge
         if: steps.bump.outputs.changed == 'true' && steps.cpr.outputs.pr_number != ''
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
         run: |
           set -euo pipefail
-          gh pr merge "${{ steps.cpr.outputs.pr_number }}" --auto --squash || {
-            echo "::warning::Auto-merge could not be enabled. Enable 'Allow auto-merge' in repo settings, or merge the PR manually."
+          PR="${{ steps.cpr.outputs.pr_number }}"
+          # Prefer auto-merge (waits for required checks). If the PR is already
+          # clean or auto-merge isn't applicable, fall back to merging now.
+          if gh pr merge "$PR" --auto --squash; then
+            echo "Auto-merge enabled for PR #$PR"
+            exit 0
+          fi
+          echo "Auto-merge not enabled; attempting direct squash merge..."
+          gh pr merge "$PR" --squash --delete-branch || {
+            echo "::warning::Could not merge PR #$PR automatically. Merge it manually."
             exit 0
           }
