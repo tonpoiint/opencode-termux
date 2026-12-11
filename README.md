@@ -19,12 +19,19 @@
 
 ## Quick Start
 
-Open Termux and clone the repo, then run the bootstrap:
+Open Termux and run:
 
+```bash
+curl -fsSL https://raw.githubusercontent.com/tonpoiint/opencode-termux/main/install.sh | bash
+```
+
+This installs directly (no repo clone). It downloads the pinned OpenCode + Bun releases, verifies SHA-256 checksums, applies the glibc/patchelf setup, and installs launchers/commands.
+
+**Manual (clone) install:**
 ```bash
 git clone https://github.com/tonpoiint/opencode-termux.git
 cd opencode-termux
-bash projects/termux-opencode/bootstrap.sh
+bash install.sh
 ```
 
 That's it. The bootstrap installs everything you need — glibc compatibility layer, the OpenCode binary, plus Bun for plugin support.

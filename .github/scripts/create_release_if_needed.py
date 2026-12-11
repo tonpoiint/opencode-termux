@@ -59,12 +59,10 @@ Automated upstream pin bump.
 - Bun pin: `{bun}` with SHA-256 `{bun_sha}` (from the upstream `SHASUMS256.txt`).
 - `opencode-termux-update` installs the latest v2 release from GitHub after verifying its SHA-256.
 
-Install by cloning the repo and running the bootstrap:
+Install on Termux:
 
 ```bash
-git clone https://github.com/{repo}.git
-cd opencode-termux
-bash projects/termux-opencode/bootstrap.sh
+curl -fsSL https://raw.githubusercontent.com/{repo}/main/install.sh | bash
 ```
 
 Requirements: Termux from F-Droid, Android 7.0+, ARM64 for the OpenCode bootstrap. No root, no proot, no containers.
