@@ -43,14 +43,18 @@ else
   muted "not found"
 fi
 
-# ─── Step 2: Remove update script ───────────────────────────────────────────
-info "Removing update script…"
-if [ -f "$UPDATE_SCRIPT" ]; then
-  rm -f "$UPDATE_SCRIPT"
-  ok "removed $UPDATE_SCRIPT"
-else
-  muted "not found"
-fi
+# ─── Step 2: Remove update/install scripts ─────────────────────────────────
+info "Removing update/install scripts…"
+for script in \
+  "$PREFIX/bin/opencode-termux-update" \
+  "$PREFIX/bin/opencode-termux-install" \
+  "$PREFIX/bin/opencode-termux-bun-update" \
+  "$PREFIX/bin/opencode-termux-bun-install"; do
+  if [ -f "$script" ] || [ -L "$script" ]; then
+    rm -f "$script"
+    ok "removed $script"
+  fi
+done
 
 # ─── Step 3: Remove Bun ─────────────────────────────────────────────────────
 BUN_LAUNCHER="$PREFIX/bin/bun"

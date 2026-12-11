@@ -125,8 +125,10 @@ Both menus cache their filtered release lists in `~/.cache/opencode-termux/` (`v
 ## Uninstall
 
 ```bash
-bash projects/termux-opencode/uninstall.sh
+curl -fsSL https://raw.githubusercontent.com/tonpoiint/opencode-termux/main/uninstall.sh | bash
 ```
+
+Manual (from a clone): `bash uninstall.sh`
 
 Removes the OpenCode binary, launcher, update script, Bun and its launchers, and completions. It also prompts to purge the glibc package stack (interactive `y` defaults to keep on EOF/unattended runs). The bootstrap no longer creates a workspace or adds shell hooks.
 
