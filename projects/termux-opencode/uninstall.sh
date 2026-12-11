@@ -25,7 +25,6 @@ PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
 HOME_DIR="${HOME:-/data/data/com.termux/files/home}"
 BIN_DIR="$HOME_DIR/.local/share/opencode-termux"
 LAUNCHER="$PREFIX/bin/opencode"
-UPDATE_SCRIPT="$PREFIX/bin/opencode-termux-update"
 WORKSPACE="$HOME_DIR/opencode"
 
 echo ""
