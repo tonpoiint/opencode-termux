@@ -137,7 +137,11 @@ Run `opencode-termux-bun-install` and pick from the numbered list, or run `openc
 ARM64 (aarch64) only for the OpenCode bootstrap; Termux itself runs on additional architectures.
 
 **How do I uninstall?**
-Run `bash projects/termux-opencode/uninstall.sh` from the cloned repo.
+Run the uninstaller directly (no repo clone needed):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tonpoiint/opencode-termux/main/uninstall.sh | bash
+```
 
 **What about root?**
 No root needed. Everything runs in Termux's standard userspace.
@@ -147,10 +151,12 @@ No root needed. Everything runs in Termux's standard userspace.
 ## Uninstall
 
 ```bash
-bash projects/termux-opencode/uninstall.sh
+curl -fsSL https://raw.githubusercontent.com/tonpoiint/opencode-termux/main/uninstall.sh | bash
 ```
 
-Removes the OpenCode binary, launcher, update script, Bun and its launchers, and completions. It also prompts to purge the glibc package stack and to remove the `~/opencode` workspace. The workspace hook in `.bashrc`/`.zshrc` is stripped on uninstall.
+Removes the OpenCode binary, launcher, update/install scripts, Bun and its launchers, and completions. It also prompts to purge the glibc package stack and to remove the `~/opencode` workspace. The workspace hook in `.bashrc`/`.zshrc` is stripped on uninstall.
+
+Manual (from a clone): `bash uninstall.sh`
 
 ---
 
