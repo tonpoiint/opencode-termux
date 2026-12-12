@@ -389,46 +389,75 @@ info "Setting up shell completions…"
 COMP_DIR="$HOME_DIR/.local/share/opencode-termux/completions"
 mkdir -p "$COMP_DIR"
 
-# Bash — generate if missing, source in .bashrc (create if absent)
-if command -v bash >/dev/null 2>&1; then
-  if [ ! -s "$COMP_DIR/opencode.bash" ]; then
-    muted "Generating bash completions…"
-    "$LAUNCHER" completion bash > "$COMP_DIR/opencode.bash" 2>/dev/null || \
-    "$LAUNCHER" completion > "$COMP_DIR/opencode.bash" 2>/dev/null || true
-    BASH_RC="$HOME_DIR/.bashrc"
-    [ -f "$BASH_RC" ] || touch "$BASH_RC"
-    if [ -s "$COMP_DIR/opencode.bash" ]; then
-      grep -q "opencode.bash" "$BASH_RC" 2>/dev/null || \
-        printf '\n# OpenCode completions\nsource %s\n' "$COMP_DIR/opencode.bash" >> "$BASH_RC"
-    fi
+is_valid_completion() {
+  [ -s "$1" ] || return 1
+  grep -Fq -- "###-begin-opencode-completions-###" "$1" && return 0
+  # Accept common completion markers as fallback.
+  grep -Eq '(^#compdef opencode|complete -[cF] .*opencode|_opencode)' "$1"
+}
+
+generate_completion() {
+  _shell_name="$1"
+  _out="$2"
+  _tmp="${_out}.tmp.$$"
+  rm -f "$_tmp"
+  # OpenCode >= current CLI uses --completions; older forms used `completion <shell>`.
+  "$LAUNCHER" --completions "$_shell_name" > "$_tmp" 2>/dev/null || \
+    "$LAUNCHER" completion "$_shell_name" > "$_tmp" 2>/dev/null || true
+  if is_valid_completion "$_tmp"; then
+    mv -f "$_tmp" "$_out"
+  else
+    rm -f "$_tmp" "$_out"
   fi
-  ok "bash completions ready"
+}
+
+# Bash — generate/regenerate if missing or invalid, source in .bashrc
+if command -v bash >/dev/null 2>&1; then
+  if ! is_valid_completion "$COMP_DIR/opencode.bash"; then
+    muted "Generating bash completions…"
+    generate_completion bash "$COMP_DIR/opencode.bash"
+  fi
+  BASH_RC="$HOME_DIR/.bashrc"
+  [ -f "$BASH_RC" ] || touch "$BASH_RC"
+  if is_valid_completion "$COMP_DIR/opencode.bash"; then
+    grep -q "opencode.bash" "$BASH_RC" 2>/dev/null || \
+      printf '\n# OpenCode completions\nsource %s\n' "$COMP_DIR/opencode.bash" >> "$BASH_RC"
+    ok "bash completions ready"
+  else
+    warn "Could not generate bash completions (run manually: opencode --completions bash > $COMP_DIR/opencode.bash)"
+  fi
 fi
 
 # Zsh
 if command -v zsh >/dev/null 2>&1; then
-  if [ ! -s "$COMP_DIR/opencode.zsh" ]; then
+  if ! is_valid_completion "$COMP_DIR/opencode.zsh"; then
     muted "Generating zsh completions…"
-    "$LAUNCHER" completion zsh > "$COMP_DIR/opencode.zsh" 2>/dev/null || true
-    ZSH_RC="$HOME_DIR/.zshrc"
-    [ -f "$ZSH_RC" ] || touch "$ZSH_RC"
-    if [ -s "$COMP_DIR/opencode.zsh" ]; then
-      grep -q "opencode.zsh" "$ZSH_RC" 2>/dev/null || \
-        printf '\n# OpenCode completions\nsource %s\n' "$COMP_DIR/opencode.zsh" >> "$ZSH_RC"
-    fi
+    generate_completion zsh "$COMP_DIR/opencode.zsh"
   fi
-  ok "zsh completions ready"
+  ZSH_RC="$HOME_DIR/.zshrc"
+  [ -f "$ZSH_RC" ] || touch "$ZSH_RC"
+  if is_valid_completion "$COMP_DIR/opencode.zsh"; then
+    grep -q "opencode.zsh" "$ZSH_RC" 2>/dev/null || \
+      printf '\n# OpenCode completions\nsource %s\n' "$COMP_DIR/opencode.zsh" >> "$ZSH_RC"
+    ok "zsh completions ready"
+  else
+    warn "Could not generate zsh completions (run manually: opencode --completions zsh > $COMP_DIR/opencode.zsh)"
+  fi
 fi
 
 # Fish
 if command -v fish >/dev/null 2>&1; then
   FISH_COMP_DIR="$HOME_DIR/.config/fish/completions"
-  if [ ! -s "$FISH_COMP_DIR/opencode.fish" ]; then
+  mkdir -p "$FISH_COMP_DIR"
+  if ! is_valid_completion "$FISH_COMP_DIR/opencode.fish"; then
     muted "Generating fish completions…"
-    mkdir -p "$FISH_COMP_DIR"
-    "$LAUNCHER" completion fish > "$FISH_COMP_DIR/opencode.fish" 2>/dev/null || true
+    generate_completion fish "$FISH_COMP_DIR/opencode.fish"
   fi
-  ok "fish completions ready"
+  if is_valid_completion "$FISH_COMP_DIR/opencode.fish"; then
+    ok "fish completions ready"
+  else
+    warn "Could not generate fish completions (run: opencode --completions fish > $FISH_COMP_DIR/opencode.fish)"
+  fi
 fi
 
 # ─── Create update script ───────────────────────────────────────────────────
