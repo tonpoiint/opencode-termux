@@ -49,15 +49,15 @@ verify_sha256() {
 #   OpenCode v2.6.4, asset opencode-linux-arm64.tar.gz — from the release's
 #     SHA256SUMS, cross-checked against the GitHub API asset digest.
 #     Reviewed here on 2026-11-22.
-#   Bun bun-v1.4.5, asset bun-linux-aarch64.zip — from the official
+#   Bun bun-v1.5.0, asset bun-linux-aarch64.zip — from the official
 #     SHASUMS256.txt shipped in that release. Verified here on 2026-11-22.
 #
 # To bump: set both the tag and the matching sha256, then re-run bootstrap.
 # `opencode-termux-update` tracks the latest v2 release independently.
 OPENCODE_VERSION="v2.6.4"
 OPENCODE_SHA256="14416c34a8b777a9f4f1631eb17b6c4d075c0c7b9a715d45eb7782217437af19"
-BUN_VERSION="bun-v1.4.5"
-BUN_SHA256="18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84"
+BUN_VERSION="bun-v1.5.0"
+BUN_SHA256="24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159"
 
 # ─── Paths ───────────────────────────────────────────────────────────────────
 PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
