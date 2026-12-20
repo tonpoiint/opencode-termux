@@ -46,7 +46,7 @@ verify_sha256() {
 # ─── Pinned releases (edit these to bump versions) ──────────────────────────
 # Every download is verified against the pinned SHA-256 below before install.
 # Release sha256sums:
-#   OpenCode v2.6.5, asset opencode-linux-arm64.tar.gz — from the release's
+#   OpenCode v2.6.6, asset opencode-linux-arm64.tar.gz — from the release's
 #     SHA256SUMS, cross-checked against the GitHub API asset digest.
 #     Reviewed here on 2026-11-22.
 #   Bun bun-v1.5.0, asset bun-linux-aarch64.zip — from the official
@@ -54,8 +54,8 @@ verify_sha256() {
 #
 # To bump: set both the tag and the matching sha256, then re-run bootstrap.
 # `opencode-termux-update` tracks the latest v2 release independently.
-OPENCODE_VERSION="v2.6.5"
-OPENCODE_SHA256="4e0eff937a94ea45a354ad91b8de361893e339b6dd8ee75551f2f4ced71bcb00"
+OPENCODE_VERSION="v2.6.6"
+OPENCODE_SHA256="503b9673ef2d38ff0ac9253388b9eb51a239d7d11af2fc8388d9872e0a67bba2"
 BUN_VERSION="bun-v1.5.0"
 BUN_SHA256="24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159"
 
